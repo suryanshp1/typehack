@@ -43,6 +43,29 @@ export function playCorrectSound() {
 }
 
 /**
+ * Start Menu — Game start sound
+ */
+export function playStartSound() {
+    ensureResumed();
+    const ctx = getAudioContext();
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+
+    oscillator.type = 'triangle';
+    oscillator.frequency.setValueAtTime(220, ctx.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.3);
+
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+
+    oscillator.start(ctx.currentTime);
+    oscillator.stop(ctx.currentTime + 0.4);
+}
+
+/**
  * Glitch buzz — error / wrong word
  */
 export function playErrorSound() {
@@ -79,9 +102,9 @@ export function playErrorSound() {
 }
 
 /**
- * Alarm — game over
+ * Alarm — game failed (access denied)
  */
-export function playGameOverSound() {
+export function playAccessDeniedSound() {
     ensureResumed();
     const ctx = getAudioContext();
 
@@ -94,15 +117,38 @@ export function playGameOverSound() {
 
         oscillator.type = 'sawtooth';
         const startTime = ctx.currentTime + i * 0.2;
-        oscillator.frequency.setValueAtTime(440, startTime);
-        oscillator.frequency.exponentialRampToValueAtTime(220, startTime + 0.15);
+        oscillator.frequency.setValueAtTime(220, startTime);
+        oscillator.frequency.exponentialRampToValueAtTime(110, startTime + 0.15);
 
-        gain.gain.setValueAtTime(0.12, startTime);
+        gain.gain.setValueAtTime(0.15, startTime);
         gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.18);
 
         oscillator.start(startTime);
         oscillator.stop(startTime + 0.2);
     }
+}
+
+/**
+ * Wrong Input (Small error buzz when typing wrong character)
+ */
+export function playWrongInputSound() {
+    ensureResumed();
+    const ctx = getAudioContext();
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+
+    oscillator.type = 'square';
+    oscillator.frequency.setValueAtTime(120, ctx.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + 0.1);
+
+    gain.gain.setValueAtTime(0.05, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+
+    oscillator.start(ctx.currentTime);
+    oscillator.stop(ctx.currentTime + 0.15);
 }
 
 /**

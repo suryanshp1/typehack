@@ -1,8 +1,8 @@
-import { useRef, useEffect, useCallback } from 'react';
+import React, { useRef, useEffect, useCallback } from 'react';
 import { useGameStore } from '../state/gameStore';
-import { playCorrectSound, playErrorSound, playTypeSound } from '../engine/soundManager';
+import { playCorrectSound, playErrorSound, playTypeSound, playWrongInputSound } from '../engine/soundManager';
 
-export default function TerminalInput() {
+const TerminalInput = React.memo(() => {
     const inputRef = useRef<HTMLInputElement>(null);
     const currentInput = useGameStore((s) => s.currentInput);
     const setCurrentInput = useGameStore((s) => s.setCurrentInput);
@@ -27,11 +27,22 @@ export default function TerminalInput() {
         (e: React.ChangeEvent<HTMLInputElement>) => {
             const value = e.target.value;
             setCurrentInput(value);
+
             if (!isMuted && value.length > currentInput.length) {
-                playTypeSound();
+                // Check if the current value is a valid prefix of any active word
+                const lowerValue = value.toLowerCase();
+                const currentWords = useGameStore.getState().words;
+                const isValidPrefix = currentWords.some(w => w.text.toLowerCase().startsWith(lowerValue));
+
+                if (isValidPrefix) {
+                    playTypeSound();
+                } else {
+                    playWrongInputSound();
+                    triggerGlitch(); // Add a quick glitch if they typed a fully invalid character!
+                }
             }
         },
-        [setCurrentInput, isMuted, currentInput.length]
+        [setCurrentInput, isMuted, currentInput.length, triggerGlitch]
     );
 
     const handleKeyDown = useCallback(
@@ -83,4 +94,6 @@ export default function TerminalInput() {
             </div>
         </div>
     );
-}
+});
+
+export default TerminalInput;

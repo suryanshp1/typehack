@@ -1,73 +1,77 @@
-# React + TypeScript + Vite
+# TypeHack
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+![TypeHack Gameplay](./public/gameplay.webp)
 
-Currently, two official plugins are available:
+<div align="center">
+  <h3><strong>Can you hack the system?</strong></h3>
+  <p>A fast-paced, cyberpunk-themed typing game built with React, Vite, and Zustand.</p>
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+  [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+  [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](http://makeapullrequest.com)
+  [![Vite](https://img.shields.io/badge/vite-%23646CFF.svg?style=flat&logo=vite&logoColor=white)](https://vitejs.dev/)
+  [![React](https://img.shields.io/badge/react-%2320232a.svg?style=flat&logo=react&logoColor=%2361DAFB)](https://reactjs.org/)
+</div>
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🎮 Gameplay
+Type the falling commands before they reach the bottom of the terminal. 
+The faster and more accurately you type, the higher your Hacker Score!
 
-## Expanding the ESLint configuration
+* **4 Difficulty Tiers**: Auto-scales from `SLOW` to `INSANE` as you survive.
+* **Hacker Ranks**: From `SCRIPT KIDDIE` all the way to `SYSADMIN` and `ZERO_DAY`.
+* **Game Over**: You lose if 5 commands breach the terminal floor.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## ✨ Features
+* **Cyberpunk Aesthetic**: CRT scanline overlays, matrix rain backgrounds, and text-glitching effects.
+* **Audio Experience**: 100% synthesized `Web Audio API` sounds. No giant asset downloads — chords, buzzes, and alarms are generated locally.
+* **Performance Optimized**: Sub-150KB final bundle footprint. Core engine leverages `requestAnimationFrame` and `React.memo` to lock frame rates precisely at 60fps.
+* **Responsive**: Fully scalable UI for both massive desktop monitors and compact mobile screens.
+* **Local Leaderboard**: Saves your scores, WPM, accuracy, and custom hacker alias directly to `localStorage`.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## 🛠 Tech Stack
+* **Framework**: React 18, Vite
+* **Language**: TypeScript
+* **Styling**: TailwindCSS v4
+* **State Management**: Zustand
+* **Animations**: Framer Motion
+* **Audio**: Native Web Audio API
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## 🚀 Installation & Local Development
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/yourusername/typehack.git
+   cd typehack
+   ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+3. **Start the development server:**
+   ```bash
+   npm run dev
+   ```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+4. **Build for production:**
+   ```bash
+   npm run build
+   ```
+
+## 🤝 Contributing
+Contributions, issues, and feature requests are welcome!
+Feel free to check out the [issues page](../../issues). If you want to contribute, please read the [Contribution Guidelines](CONTRIBUTING.md).
+
+1. Fork the Project
+2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the Branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## 🏆 Credits
+Created by the open-source community. If you like the project, give it a star! ⭐️
+
+## 📝 License
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

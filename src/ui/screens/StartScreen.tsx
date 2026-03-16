@@ -4,10 +4,22 @@ import { useGameStore } from '../../game/state/gameStore';
 import GlitchText from '../components/GlitchText';
 import MatrixRain from '../components/MatrixRain';
 import Leaderboard from '../components/Leaderboard';
+import { playStartSound } from '../../game/engine/soundManager';
 
 export default function StartScreen() {
     const startGame = useGameStore((s) => s.startGame);
+    const isMuted = useGameStore((s) => s.isMuted);
+    const setPlayerName = useGameStore((s) => s.setPlayerName);
     const [showLeaderboard, setShowLeaderboard] = useState(false);
+    const [alias, setAlias] = useState('');
+
+    const handleStart = () => {
+        setPlayerName(alias.trim() || 'ANON');
+        if (!isMuted) {
+            playStartSound();
+        }
+        startGame();
+    };
 
     return (
         <div className="relative h-full w-full flex flex-col items-center justify-center overflow-hidden">
@@ -53,6 +65,30 @@ export default function StartScreen() {
                     </span>
                 </motion.div>
 
+                {/* Alias Input */}
+                <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.75 }}
+                    className="flex flex-col items-center gap-2 mt-2 mb-2 w-full max-w-[200px]"
+                >
+                    <label htmlFor="alias" className="text-[10px] text-[var(--color-accent)] uppercase tracking-widest">
+                        Enter Hacker Alias
+                    </label>
+                    <input
+                        id="alias"
+                        type="text"
+                        maxLength={10}
+                        value={alias}
+                        onChange={(e) => setAlias(e.target.value.toUpperCase())}
+                        onKeyDown={(e) => e.key === 'Enter' && handleStart()}
+                        placeholder="ANON"
+                        className="w-full bg-transparent border-b-2 border-[var(--color-neon)]/30 text-center text-[var(--color-neon)] text-xl font-bold tracking-widest outline-none focus:border-[var(--color-neon)] transition-colors pb-1 placeholder-[var(--color-neon)]/20 uppercase"
+                        autoComplete="off"
+                        spellCheck="false"
+                    />
+                </motion.div>
+
                 {/* Start Button */}
                 <motion.button
                     initial={{ scale: 0, opacity: 0 }}
@@ -60,7 +96,7 @@ export default function StartScreen() {
                     transition={{ delay: 0.8, type: 'spring', stiffness: 200 }}
                     whileHover={{ scale: 1.08, boxShadow: '0 0 30px rgba(0, 255, 159, 0.4)' }}
                     whileTap={{ scale: 0.95 }}
-                    onClick={startGame}
+                    onClick={handleStart}
                     className="
             px-12 py-4 rounded-lg text-lg font-bold uppercase tracking-[0.3em]
             bg-transparent text-[var(--color-neon)] cursor-pointer

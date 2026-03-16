@@ -14,19 +14,22 @@ export default function Word({ text, x, y, currentInput }: WordProps) {
     const lowerText = text.toLowerCase();
     const isPartialMatch = lowerInput.length > 0 && lowerText.startsWith(lowerInput);
 
+    // Clamp X to prevent edge overflow — keep 10-90% on mobile
+    const clampedX = Math.max(10, Math.min(90, x));
+
     return (
         <motion.div
             initial={{ opacity: 0, scale: 0.5 }}
             animate={{ opacity: 1, scale: 1 }}
             className="absolute select-none pointer-events-none"
             style={{
-                left: `${x}%`,
+                left: `${clampedX}%`,
                 top: `${y}px`,
                 transform: 'translateX(-50%)',
             }}
         >
             <span
-                className="text-lg md:text-xl font-bold tracking-wider"
+                className="text-sm sm:text-lg md:text-xl font-bold tracking-wider whitespace-nowrap"
                 style={{
                     textShadow: isPartialMatch
                         ? '0 0 10px #00ff9f, 0 0 20px #00ff9f, 0 0 30px #00ff9f'

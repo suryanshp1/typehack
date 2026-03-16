@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { type Difficulty, getRandomWord } from '../../data/words';
+import { playAccessDeniedSound } from '../engine/soundManager';
 import {
     calculateWPM,
     calculateAccuracy,
@@ -23,6 +24,7 @@ export interface FallingWord {
 export type GameScreen = 'start' | 'playing' | 'gameover';
 
 interface LeaderboardEntry {
+    name: string;
     score: number;
     wpm: number;
     accuracy: number;
@@ -57,6 +59,7 @@ interface GameState {
 
     // Input
     currentInput: string;
+    playerName: string;
 
     // Game area dimensions
     gameHeight: number;
@@ -76,8 +79,10 @@ interface GameState {
     endGame: () => void;
     setScreen: (screen: GameScreen) => void;
     setCurrentInput: (input: string) => void;
+    setPlayerName: (name: string) => void;
     setGameHeight: (height: number) => void;
     toggleMute: () => void;
+    clearLeaderboard: () => void;
     tick: (deltaMs: number) => void;
     tryMatchWord: () => string | null;
     triggerGlitch: () => void;
@@ -126,6 +131,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     elapsedMs: 0,
     lastSpawnTime: 0,
     currentInput: '',
+    playerName: 'ANON',
     gameHeight: 600,
     isMuted: false,
     showGlitch: false,
@@ -163,8 +169,13 @@ export const useGameStore = create<GameState>((set, get) => ({
         const finalScore = calculateHackerScore(finalWpm, finalAccuracy, state.difficulty);
         const finalRank = getRank(finalScore);
 
+        if (!state.isMuted) {
+            playAccessDeniedSound();
+        }
+
         // Save to leaderboard
         const entry: LeaderboardEntry = {
+            name: state.playerName || 'ANON',
             score: finalScore,
             wpm: finalWpm,
             accuracy: finalAccuracy,
@@ -190,8 +201,13 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     setScreen: (screen) => set({ screen }),
     setCurrentInput: (input) => set({ currentInput: input.toLowerCase() }),
+    setPlayerName: (name) => set({ playerName: name.toUpperCase() }),
     setGameHeight: (height) => set({ gameHeight: height }),
     toggleMute: () => set((s) => ({ isMuted: !s.isMuted })),
+    clearLeaderboard: () => {
+        localStorage.removeItem(LEADERBOARD_KEY);
+        set({ leaderboard: [] });
+    },
 
     tick: (deltaMs: number) => {
         const state = get();
