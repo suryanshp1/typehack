@@ -8,7 +8,7 @@ export default function App() {
   const screen = useGameStore((s) => s.screen);
 
   return (
-    <div className="h-screen w-screen bg-[var(--color-bg)] overflow-hidden">
+    <div className="h-[100dvh] w-screen bg-[var(--color-bg)] overflow-hidden">
       <AnimatePresence mode="wait">
         {screen === 'start' && (
           <motion.div

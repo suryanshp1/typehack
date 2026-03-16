@@ -22,13 +22,20 @@ export default function GameScreen() {
         const updateHeight = () => {
             if (containerRef.current) {
                 // Game area height = container height minus HUD and input area
+                // Using visualViewport to ensure the keyboard doesn't accidentally shift the floor off-screen
                 setGameHeight(containerRef.current.clientHeight - 120);
             }
         };
 
-        updateHeight();
+        // Delay slightly on mount to ensure flex layout has settled
+        setTimeout(updateHeight, 50);
         window.addEventListener('resize', updateHeight);
-        return () => window.removeEventListener('resize', updateHeight);
+        window.visualViewport?.addEventListener('resize', updateHeight);
+
+        return () => {
+            window.removeEventListener('resize', updateHeight);
+            window.visualViewport?.removeEventListener('resize', updateHeight);
+        };
     }, [setGameHeight]);
 
     return (
