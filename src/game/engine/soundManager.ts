@@ -4,6 +4,9 @@
  */
 
 let audioCtx: AudioContext | null = null;
+let bgMusicOsc: OscillatorNode | null = null;
+let bgMusicLfo: OscillatorNode | null = null;
+let bgMusicGain: GainNode | null = null;
 
 function getAudioContext(): AudioContext {
     if (!audioCtx) {
@@ -17,6 +20,92 @@ function ensureResumed() {
     if (ctx.state === 'suspended') {
         ctx.resume();
     }
+}
+
+/**
+ * Background Music — Cyberpunk Pulsating Drone
+ */
+export function startBackgroundMusic(isMuted: boolean) {
+    if (isMuted) return;
+
+    const ctx = getAudioContext();
+    if (bgMusicOsc) return; // Already playing
+
+    ensureResumed();
+
+    // Main drone oscillator
+    bgMusicOsc = ctx.createOscillator();
+    bgMusicOsc.type = 'sawtooth';
+    bgMusicOsc.frequency.setValueAtTime(55, ctx.currentTime); // Low A
+
+    // A secondary oscillator for thickness
+    const subOsc = ctx.createOscillator();
+    subOsc.type = 'square';
+    subOsc.frequency.setValueAtTime(27.5, ctx.currentTime);
+
+    // Filter to make it sound muffled and deep
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(400, ctx.currentTime);
+
+    // LFO to modulate the filter (creates the pulsing "wub" effect)
+    bgMusicLfo = ctx.createOscillator();
+    bgMusicLfo.type = 'sine';
+    bgMusicLfo.frequency.setValueAtTime(2, ctx.currentTime); // 2 pulses per second
+
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.setValueAtTime(200, ctx.currentTime); // LFO depth
+
+    // Connect LFO -> LFO Gain -> Filter frequency
+    bgMusicLfo.connect(lfoGain);
+    lfoGain.connect(filter.frequency);
+
+    // Background music main volume control
+    bgMusicGain = ctx.createGain();
+    bgMusicGain.gain.setValueAtTime(0, ctx.currentTime);
+    // Fade in
+    bgMusicGain.gain.linearRampToValueAtTime(0.1, ctx.currentTime + 2);
+
+    // Routing
+    bgMusicOsc.connect(filter);
+    subOsc.connect(filter);
+    filter.connect(bgMusicGain);
+    bgMusicGain.connect(ctx.destination);
+
+    // Start everything
+    bgMusicOsc.start();
+    subOsc.start();
+    bgMusicLfo.start();
+
+    // Store subOsc on the bgMusicOsc instance for easy cleanup
+    (bgMusicOsc as any).subOsc = subOsc;
+}
+
+export function stopBackgroundMusic() {
+    if (!bgMusicOsc) return;
+
+    const ctx = getAudioContext();
+    if (bgMusicGain) {
+        // Fade out
+        bgMusicGain.gain.cancelScheduledValues(ctx.currentTime);
+        bgMusicGain.gain.setValueAtTime(bgMusicGain.gain.value, ctx.currentTime);
+        bgMusicGain.gain.linearRampToValueAtTime(0, ctx.currentTime + 1);
+    }
+
+    // Stop after fade out
+    setTimeout(() => {
+        if (bgMusicOsc) {
+            bgMusicOsc.stop();
+            if ((bgMusicOsc as any).subOsc) (bgMusicOsc as any).subOsc.stop();
+            bgMusicOsc.disconnect();
+            bgMusicOsc = null;
+        }
+        if (bgMusicLfo) {
+            bgMusicLfo.stop();
+            bgMusicLfo.disconnect();
+            bgMusicLfo = null;
+        }
+    }, 1000);
 }
 
 /**

@@ -10,6 +10,7 @@ const HUD = React.memo(() => {
     const difficulty = useGameStore((s) => s.difficulty);
     const isMuted = useGameStore((s) => s.isMuted);
     const toggleMute = useGameStore((s) => s.toggleMute);
+    const quitGame = useGameStore((s) => s.quitGame);
 
     const difficultyColors: Record<string, string> = {
         slow: '#00ff9f',
@@ -85,14 +86,25 @@ const HUD = React.memo(() => {
                 </div>
             </div>
 
-            {/* Mute toggle */}
-            <button
-                onClick={toggleMute}
-                className="text-base sm:text-lg p-1 hover:opacity-80 transition-opacity min-w-[28px] min-h-[28px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center"
-                title={isMuted ? 'Unmute' : 'Mute'}
-            >
-                {isMuted ? '🔇' : '🔊'}
-            </button>
+            {/* Controls */}
+            <div className="flex items-center gap-1 sm:gap-2">
+                <button
+                    onClick={quitGame}
+                    className="text-[8px] sm:text-[10px] uppercase tracking-widest text-[var(--color-error)] border border-[var(--color-error)]/30 px-2 py-1 rounded hover:bg-[var(--color-error)]/10 transition-colors"
+                    title="Abort Game"
+                >
+                    [ ESC ]
+                </button>
+
+                {/* Mute toggle */}
+                <button
+                    onClick={toggleMute}
+                    className="text-base sm:text-lg p-1 hover:opacity-80 transition-opacity min-w-[28px] min-h-[28px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center"
+                    title={isMuted ? 'Unmute' : 'Mute'}
+                >
+                    {isMuted ? '🔇' : '🔊'}
+                </button>
+            </div>
         </div>
     );
 });

@@ -77,6 +77,7 @@ interface GameState {
     // Actions
     startGame: () => void;
     endGame: () => void;
+    quitGame: () => void;
     setScreen: (screen: GameScreen) => void;
     setCurrentInput: (input: string) => void;
     setPlayerName: (name: string) => void;
@@ -156,6 +157,16 @@ export const useGameStore = create<GameState>((set, get) => ({
             startTime: now,
             elapsedMs: 0,
             lastSpawnTime: now,
+            currentInput: '',
+            showGlitch: false,
+            destroyedWords: [],
+        });
+    },
+
+    quitGame: () => {
+        set({
+            screen: 'start',
+            words: [],
             currentInput: '',
             showGlitch: false,
             destroyedWords: [],

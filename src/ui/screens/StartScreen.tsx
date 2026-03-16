@@ -1,29 +1,64 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useGameStore } from '../../game/state/gameStore';
 import GlitchText from '../components/GlitchText';
 import MatrixRain from '../components/MatrixRain';
 import Leaderboard from '../components/Leaderboard';
-import { playStartSound } from '../../game/engine/soundManager';
+import { playStartSound, startBackgroundMusic, stopBackgroundMusic } from '../../game/engine/soundManager';
 
 export default function StartScreen() {
     const startGame = useGameStore((s) => s.startGame);
     const isMuted = useGameStore((s) => s.isMuted);
+    const toggleMute = useGameStore((s) => s.toggleMute);
     const setPlayerName = useGameStore((s) => s.setPlayerName);
     const [showLeaderboard, setShowLeaderboard] = useState(false);
     const [alias, setAlias] = useState('');
+
+    // Handle background music
+    useEffect(() => {
+        const initAudio = () => {
+            if (!isMuted) {
+                startBackgroundMusic(isMuted);
+            }
+        };
+
+        // Try to start immediately (might be blocked by browser)
+        initAudio();
+
+        // Also start on any user interaction if it was blocked
+        window.addEventListener('click', initAudio);
+        window.addEventListener('keydown', initAudio);
+
+        return () => {
+            window.removeEventListener('click', initAudio);
+            window.removeEventListener('keydown', initAudio);
+            stopBackgroundMusic();
+        };
+    }, [isMuted]);
 
     const handleStart = () => {
         setPlayerName(alias.trim() || 'ANON');
         if (!isMuted) {
             playStartSound();
         }
+        stopBackgroundMusic();
         startGame();
     };
 
     return (
         <div className="relative h-full w-full flex flex-col items-center justify-center overflow-hidden">
             <MatrixRain />
+
+            {/* Mute Toggle */}
+            <div className="absolute top-4 right-4 z-50">
+                <button
+                    onClick={toggleMute}
+                    className="text-xl p-2 hover:opacity-80 transition-opacity flex items-center justify-center bg-[var(--color-bg)]/50 backdrop-blur rounded-full border border-[var(--color-neon)]/30"
+                    title={isMuted ? 'Unmute' : 'Mute'}
+                >
+                    {isMuted ? '🔇' : '🔊'}
+                </button>
+            </div>
 
             <div className="relative z-10 flex flex-col items-center gap-8 px-4">
                 {/* Title */}

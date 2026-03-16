@@ -8,6 +8,7 @@ const TerminalInput = React.memo(() => {
     const setCurrentInput = useGameStore((s) => s.setCurrentInput);
     const tryMatchWord = useGameStore((s) => s.tryMatchWord);
     const triggerGlitch = useGameStore((s) => s.triggerGlitch);
+    const quitGame = useGameStore((s) => s.quitGame);
     const isMuted = useGameStore((s) => s.isMuted);
     const screen = useGameStore((s) => s.screen);
 
@@ -47,6 +48,11 @@ const TerminalInput = React.memo(() => {
 
     const handleKeyDown = useCallback(
         (e: React.KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                quitGame();
+                return;
+            }
+
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
                 const matchedId = tryMatchWord();
@@ -58,7 +64,7 @@ const TerminalInput = React.memo(() => {
                 }
             }
         },
-        [tryMatchWord, triggerGlitch, isMuted, currentInput]
+        [tryMatchWord, triggerGlitch, isMuted, currentInput, quitGame]
     );
 
     return (
