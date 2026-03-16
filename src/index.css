@@ -1,0 +1,209 @@
+@import "tailwindcss";
+
+/* ============================================
+   TYPEHACK — Cyberpunk Design System
+   ============================================ */
+
+@theme {
+  --color-bg: #0a0a0a;
+  --color-bg-light: #111111;
+  --color-bg-card: #141414;
+  --color-neon: #00ff9f;
+  --color-neon-dim: #00cc7f;
+  --color-accent: #7c5cff;
+  --color-accent-dim: #5a3fd4;
+  --color-error: #ff4d4f;
+  --color-warning: #ffaa00;
+  --color-text: #e6e6e6;
+  --color-text-dim: #888888;
+  --color-text-muted: #555555;
+  --color-terminal-green: #33ff33;
+
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+}
+
+/* ============================================
+   Base Styles
+   ============================================ */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-mono);
+  background: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================
+   Neon Glow Utilities
+   ============================================ */
+.neon-text {
+  color: var(--color-neon);
+  text-shadow:
+    0 0 7px var(--color-neon),
+    0 0 10px var(--color-neon),
+    0 0 21px var(--color-neon),
+    0 0 42px var(--color-neon-dim);
+}
+
+.neon-text-accent {
+  color: var(--color-accent);
+  text-shadow:
+    0 0 7px var(--color-accent),
+    0 0 10px var(--color-accent),
+    0 0 21px var(--color-accent),
+    0 0 42px var(--color-accent-dim);
+}
+
+.neon-border {
+  border: 1px solid var(--color-neon);
+  box-shadow:
+    0 0 5px var(--color-neon),
+    inset 0 0 5px rgba(0, 255, 159, 0.1);
+}
+
+.neon-border-accent {
+  border: 1px solid var(--color-accent);
+  box-shadow:
+    0 0 5px var(--color-accent),
+    inset 0 0 5px rgba(124, 92, 255, 0.1);
+}
+
+/* ============================================
+   CRT / Scanline Overlay
+   ============================================ */
+.crt-overlay {
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.03) 0px,
+    rgba(0, 0, 0, 0.03) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+}
+
+/* ============================================
+   Animations
+   ============================================ */
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  93% { opacity: 0.8; }
+  94% { opacity: 1; }
+  96% { opacity: 0.6; }
+  97% { opacity: 1; }
+}
+
+@keyframes glitch {
+  0% { transform: translate(0); }
+  20% { transform: translate(-2px, 2px); }
+  40% { transform: translate(-2px, -2px); }
+  60% { transform: translate(2px, 2px); }
+  80% { transform: translate(2px, -2px); }
+  100% { transform: translate(0); }
+}
+
+@keyframes glitch-strong {
+  0% { transform: translate(0) skewX(0deg); }
+  10% { transform: translate(-4px, 2px) skewX(-2deg); }
+  20% { transform: translate(3px, -1px) skewX(1deg); }
+  30% { transform: translate(-2px, 3px) skewX(-1deg); }
+  40% { transform: translate(4px, -2px) skewX(2deg); }
+  50% { transform: translate(-3px, 1px) skewX(-2deg); }
+  60% { transform: translate(2px, -3px) skewX(1deg); }
+  70% { transform: translate(-4px, 2px) skewX(-1deg); }
+  80% { transform: translate(3px, 1px) skewX(2deg); }
+  90% { transform: translate(-2px, -2px) skewX(-2deg); }
+  100% { transform: translate(0) skewX(0deg); }
+}
+
+@keyframes pulse-neon {
+  0%, 100% {
+    text-shadow:
+      0 0 7px var(--color-neon),
+      0 0 10px var(--color-neon),
+      0 0 21px var(--color-neon);
+  }
+  50% {
+    text-shadow:
+      0 0 4px var(--color-neon),
+      0 0 7px var(--color-neon),
+      0 0 14px var(--color-neon);
+  }
+}
+
+@keyframes scan-line {
+  0% { top: -10%; }
+  100% { top: 110%; }
+}
+
+@keyframes typing-cursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.animate-flicker {
+  animation: flicker 3s infinite;
+}
+
+.animate-glitch {
+  animation: glitch 0.3s ease-in-out;
+}
+
+.animate-glitch-strong {
+  animation: glitch-strong 0.5s ease-in-out;
+}
+
+.animate-pulse-neon {
+  animation: pulse-neon 2s ease-in-out infinite;
+}
+
+.animate-cursor {
+  animation: typing-cursor 1s step-end infinite;
+}
+
+/* ============================================
+   Scrollbar
+   ============================================ */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-text-muted);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-dim);
+}
+
+/* ============================================
+   Selection
+   ============================================ */
+::selection {
+  background: rgba(0, 255, 159, 0.3);
+  color: var(--color-neon);
+}
